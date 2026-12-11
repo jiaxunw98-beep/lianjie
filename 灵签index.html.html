@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Pavilion of Auspicious Lots · All-Blessing Fortune Slip</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Neo-Chinese serif typography and traditional palette variables */
+    :root {
+      --bg-paper: #f6efe2;
+      --card-paper: #fcf8ef;
+      --cinnabar: #8c2d19;
+      --cinnabar-dark: #6e2111;
+      --gold: #b88b4a;
+      --gold-light: #d9bc8c;
+      --ink: #33241c;
+      --ink-light: #6e594d;
+    }
+
+    body {
+      font-family: "Songti SC", "STSong", "Noto Serif SC", "SimSun", Georgia, serif;
+      background-color: var(--bg-paper);
+      color: var(--ink);
+      /* Rice-paper texture and soft vignette */
+      background-image: 
+        radial-gradient(circle at 50% 0%, rgba(255, 250, 240, 0.8) 0%, rgba(240, 228, 206, 0.4) 70%, rgba(214, 194, 162, 0.35) 100%),
+        repeating-linear-gradient(45deg, rgba(184, 139, 74, 0.025) 0px, rgba(184, 139, 74, 0.025) 2px, transparent 2px, transparent 10px);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Double-layered Chinese frame */
+    .chinese-frame {
+      background-color: var(--card-paper);
+      border: 1.5px solid var(--gold);
+      box-shadow: 
+        0 12px 36px rgba(92, 56, 28, 0.12),
+        inset 0 0 0 4px var(--card-paper),
+        inset 0 0 0 5px rgba(184, 139, 74, 0.45);
+      position: relative;
+    }
+
+    /* Four-corner scroll ornaments */
+    .corner-ornament {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      pointer-events: none;
+      color: var(--gold);
+      opacity: 0.85;
+    }
+    .corner-tl { top: 8px; left: 8px; }
+    .corner-tr { top: 8px; right: 8px; transform: scaleX(-1); }
+    .corner-bl { bottom: 8px; left: 8px; transform: scaleY(-1); }
+    .corner-br { bottom: 8px; right: 8px; transform: scale(-1, -1); }
+
+    /* Vermilion seal stamp style */
+    .seal-stamp {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--cinnabar);
+      border: 2px solid var(--cinnabar);
+      border-radius: 6px;
+      padding: 3px 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      background: rgba(140, 45, 25, 0.06);
+      box-shadow: inset 0 0 0 1px rgba(140, 45, 25, 0.25);
+      position: relative;
+      transform: rotate(-2deg);
+    }
+
+    /* Cylinder shaking animation */
+    @keyframes shakeCylinder {
+      0%   { transform: rotate(0deg) translateY(0); }
+      15%  { transform: rotate(-10deg) translateY(-6px); }
+      30%  { transform: rotate(9deg) translateY(-2px); }
+      45%  { transform: rotate(-8deg) translateY(-8px); }
+      60%  { transform: rotate(7deg) translateY(-3px); }
+      75%  { transform: rotate(-5deg) translateY(-6px); }
+      90%  { transform: rotate(3deg) translateY(-2px); }
+      100% { transform: rotate(0deg) translateY(0); }
+    }
+
+    .shaking {
+      animation: shakeCylinder 0.55s ease-in-out infinite;
+      transform-origin: center bottom;
+    }
+
+    /* Fortune stick emerging animation */
+    @keyframes flyOutStick {
+      0%   { transform: translateY(0) scale(1); opacity: 1; }
+      40%  { transform: translateY(-48px) rotate(-3deg) scale(1.05); opacity: 1; }
+      100% { transform: translateY(-95px) rotate(2deg) scale(1.1); opacity: 0; }
+    }
+
+    .stick-flying {
+      animation: flyOutStick 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Result card unfold animation */
+    @keyframes unfoldCard {
+      0% {
+        opacity: 0;
+        transform: translateY(20px) scale(0.96);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .card-unfold {
+      animation: unfoldCard 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Vermilion primary button */
+    .btn-cinnabar {
+      background: linear-gradient(135deg, #9e351f 0%, #8c2d19 60%, #732211 100%);
+      color: #fcf8ef;
+      box-shadow: 0 6px 18px rgba(140, 45, 25, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      transition: all 0.2s ease;
+    }
+    .btn-cinnabar:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+    .btn-cinnabar:active {
+      transform: scale(0.97);
+    }
+    .btn-cinnabar:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Category tab buttons */
+    .tab-btn {
+      border: 1px solid rgba(184, 139, 74, 0.6);
+      color: var(--ink-light);
+      background: rgba(252, 248, 239, 0.7);
+      transition: all 0.25s ease;
+    }
+    .tab-btn.active {
+      background: var(--cinnabar);
+      color: #fcf8ef;
+      border-color: var(--cinnabar);
+      box-shadow: 0 4px 12px rgba(140, 45, 25, 0.22);
+    }
+
+    /* Toast notification */
+    .toast-box {
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-center py-6 px-4 sm:py-10">
+
+  <!-- Main container -->
+  <main class="w-full max-w-md mx-auto">
+    
+    <!-- Main card -->
+    <div class="chinese-frame rounded-2xl p-6 sm:p-8 text-center">
+      
+      <!-- Four-corner Chinese scroll ornaments -->
+      <svg class="corner-ornament corner-tl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M2 22V2h20M6 18V6h12M10 14v-4h4" />
+      </svg>
+      <svg class="corner-ornament corner-tr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M2 22V2h20M6 18V6h12M10 14v-4h4" />
+      </svg>
+      <svg class="corner-ornament corner-bl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M2 22V2h20M6 18V6h12M10 14v-4h4" />
+      </svg>
+      <svg class="corner-ornament corner-br" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M2 22V2h20M6 18V6h12M10 14v-4h4" />
+      </svg>
+
+      <!-- Header -->
+      <header class="mb-5">
+        <div class="inline-flex items-center gap-2 text-[11px] tracking-[0.18em] text-[#b88b4a] mb-1 uppercase">
+          <span>✦</span>
+          <span>Sincere Heart · Peace &amp; Grace</span>
+          <span>✦</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-bold tracking-[0.12em] text-[#8c2d19]">
+          Pavilion of Auspicious Lots
+        </h1>
+        <p class="text-xs sm:text-sm text-[#6e594d] mt-1.5 tracking-wide">
+          100% Auspicious Slips · Draw Daily Good Fortune
+        </p>
+      </header>
+
+      <!-- Lot Category Tabs -->
+      <nav class="grid grid-cols-3 gap-2 mb-6" aria-label="Select lot category">
+        <button id="tab-guanyin" class="tab-btn active rounded-xl py-2.5 px-2 text-xs sm:text-sm font-medium flex flex-col items-center justify-center" onclick="selectCategory('guanyin')">
+          <span class="tracking-wide font-semibold">Guanyin Lots</span>
+          <span class="text-[11px] opacity-80 mt-0.5">General Luck</span>
+        </button>
+        <button id="tab-yuelao" class="tab-btn rounded-xl py-2.5 px-2 text-xs sm:text-sm font-medium flex flex-col items-center justify-center" onclick="selectCategory('yuelao')">
+          <span class="tracking-wide font-semibold">Matchmaker Lots</span>
+          <span class="text-[11px] opacity-80 mt-0.5">Love &amp; Bonds</span>
+        </button>
+        <button id="tab-zhuge" class="tab-btn rounded-xl py-2.5 px-2 text-xs sm:text-sm font-medium flex flex-col items-center justify-center" onclick="selectCategory('zhuge')">
+          <span class="tracking-wide font-semibold">Zhuge Oracle</span>
+          <span class="text-[11px] opacity-80 mt-0.5">Career &amp; Wealth</span>
+        </button>
+      </nav>
+
+      <!-- Draw stage (bamboo fortune cylinder) -->
+      <section id="draw-stage" class="py-2 transition-all duration-300">
+        <div class="relative flex justify-center items-center h-56 sm:h-60 mb-4 select-none">
+          <!-- Soft golden aura -->
+          <div class="absolute w-44 h-44 rounded-full bg-gradient-to-b from-[#d9bc8c]/25 to-transparent blur-md pointer-events-none"></div>
+
+          <!-- Cylinder wrapper -->
+          <div id="cylinder-wrapper" class="relative w-36 h-48 flex items-end justify-center cursor-pointer" onclick="startDraw()" title="Tap to shake the cylinder">
+            <svg viewBox="0 0 180 230" class="w-full h-full overflow-visible drop-shadow-md">
+              <defs>
+                <!-- Bamboo body gradient -->
+                <linearGradient id="bambooBody" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#a67c46" />
+                  <stop offset="25%" stop-color="#cfa66c" />
+                  <stop offset="55%" stop-color="#b88b4a" />
+                  <stop offset="85%" stop-color="#8c6230" />
+                  <stop offset="100%" stop-color="#6e4a20" />
+                </linearGradient>
+                <!-- Cylinder interior shadow -->
+                <linearGradient id="innerDark" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#3d2614" />
+                  <stop offset="100%" stop-color="#5c3a1e" />
+                </linearGradient>
+                <!-- Bamboo slip gradient -->
+                <linearGradient id="stickGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#e8d0a3" />
+                  <stop offset="50%" stop-color="#f7e8c8" />
+                  <stop offset="100%" stop-color="#cfa86e" />
+                </linearGradient>
+              </defs>
+
+              <!-- Back rim of cylinder -->
+              <ellipse cx="90" cy="88" rx="46" ry="13" fill="url(#innerDark)" stroke="#6e4a20" stroke-width="2" />
+
+              <!-- Static bamboo slips -->
+              <g id="static-sticks">
+                <rect x="56" y="34" width="8" height="62" rx="3" fill="url(#stickGrad)" stroke="#a67c46" stroke-width="0.8" transform="rotate(-14 60 85)" />
+                <rect x="68" y="26" width="8" height="68" rx="3" fill="url(#stickGrad)" stroke="#a67c46" stroke-width="0.8" transform="rotate(-7 72 85)" />
+                <rect x="78" y="30" width="8" height="65" rx="3" fill="url(#stickGrad)" stroke="#a67c46" stroke-width="0.8" transform="rotate(-2 82 85)" />
+                <rect x="95" y="28" width="8" height="66" rx="3" fill="url(#stickGrad)" stroke="#a67c46" stroke-width="0.8" transform="rotate(5 99 85)" />
+                <rect x="106" y="34" width="8" height="60" rx="3" fill="url(#stickGrad)" stroke="#a67c46" stroke-width="0.8" transform="rotate(12 110 85)" />
+                <rect x="115" y="42" width="7" height="54" rx="3" fill="url(#stickGrad)" stroke="#a67c46" stroke-width="0.8" transform="rotate(18 118 85)" />
+              </g>
+
+              <!-- Emerging lucky slip -->
+              <g id="lucky-stick">
+                <rect x="85" y="20" width="10" height="72" rx="3.5" fill="#fff5df" stroke="#8c2d19" stroke-width="1.2" />
+                <!-- Vermilion lacquered tip -->
+                <path d="M85 23.5 C85 21.5 86.5 20 88.5 20 L91.5 20 C93.5 20 95 21.5 95 23.5 L95 33 L85 33 Z" fill="#8c2d19" />
+                <!-- Slip emblem -->
+                <text x="90" y="52" font-size="8" fill="#8c2d19" text-anchor="middle" font-weight="bold">吉</text>
+              </g>
+
+              <!-- Cylinder body -->
+              <path d="M44 88 L49 205 C49 214 67 220 90 220 C113 220 131 214 131 205 L136 88 C136 96 115 101 90 101 C65 101 44 96 44 88 Z" fill="url(#bambooBody)" stroke="#6e4a20" stroke-width="1.5" />
+
+              <!-- Front rim highlight -->
+              <path d="M44 88 C44 96 65 101 90 101 C115 101 136 96 136 88" fill="none" stroke="#e8c88d" stroke-width="2.5" />
+
+              <!-- Gilded bands -->
+              <path d="M45.5 112 C45.5 119 65.5 124 90 124 C114.5 124 134.5 119 134.5 112" fill="none" stroke="#f0d59c" stroke-width="3" opacity="0.85" />
+              <path d="M48 188 C48 195 67 200 90 200 C113 200 132 195 132 188" fill="none" stroke="#f0d59c" stroke-width="3" opacity="0.85" />
+
+              <!-- Central vermilion diamond plaque -->
+              <g transform="translate(90, 155)">
+                <polygon points="0,-24 22,0 0,24 -22,0" fill="#8c2d19" stroke="#f0d59c" stroke-width="2" />
+                <polygon points="0,-19 17,0 0,19 -17,0" fill="none" stroke="#d9bc8c" stroke-width="0.8" />
+                <text x="0" y="6" font-size="18" fill="#fcf8ef" text-anchor="middle" font-weight="bold" letter-spacing="1">签</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <p id="status-hint" class="text-xs text-[#7a6354] mb-5 tracking-wide">
+          Hold your intention in mind, then tap below to shake the cylinder
+        </p>
+
+        <!-- Primary draw button -->
+        <button id="draw-btn" class="btn-cinnabar w-full py-3.5 px-6 rounded-xl text-base sm:text-lg font-bold tracking-[0.16em]" onclick="startDraw()">
+          Draw a Blessing Lot
+        </button>
+      </section>
+
+      <!-- Result stage (hidden initially) -->
+      <section id="result-stage" class="hidden text-left">
+        <div id="result-card" class="bg-[#fffdf8] border border-[#d9bc8c] rounded-xl p-5 sm:p-6 shadow-inner relative overflow-hidden">
+          <!-- Top category & vermilion seal stamp -->
+          <div class="flex items-start justify-between gap-2 border-b border-dashed border-[#d9bc8c] pb-3.5 mb-4">
+            <div>
+              <span id="res-category" class="text-xs text-[#b88b4a] tracking-wider block mb-0.5">Guanyin Lots · General Luck</span>
+              <h2 id="res-title" class="text-lg sm:text-xl font-bold text-[#33241c] tracking-wide">Lot I · Purple Dawn Rising</h2>
+            </div>
+            <div id="res-level" class="seal-stamp text-xs sm:text-sm shrink-0">Supreme Blessing</div>
+          </div>
+
+          <!-- Poetic verse -->
+          <div class="bg-[#f7efe0]/80 rounded-lg py-4 px-4 mb-4 text-center border border-[#e6d5b8]">
+            <p id="res-poem" class="text-base sm:text-lg font-bold text-[#8c2d19] leading-relaxed italic">
+              “When heaven and earth open for a worthy bond, every auspicious hour brings the whole world into bloom.”
+            </p>
+          </div>
+
+          <!-- Plain-English interpretation -->
+          <div class="mb-4">
+            <h3 class="text-xs font-bold text-[#b88b4a] tracking-[0.14em] uppercase mb-1.5 flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#8c2d19]"></span>
+              <span>Reading &amp; Meaning</span>
+            </h3>
+            <p id="res-desc" class="text-sm sm:text-[15px] text-[#4a372d] leading-relaxed">
+              Your energy is bright right now, and things that once felt stuck are ready to clear. Move forward boldly on what matters most to you.
+            </p>
+          </div>
+
+          <!-- Modern guidance: Do / Avoid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-3 border-t border-dashed border-[#e0cda9]">
+            <div class="flex items-start gap-2 bg-[#f4f8f1] border border-[#cfe0c8] rounded-lg px-3 py-2">
+              <span class="shrink-0 px-1.5 h-5 rounded bg-[#3b6e3c] text-white text-[11px] flex items-center justify-center font-bold mt-0.5 tracking-wide">Do</span>
+              <span id="res-yi" class="text-xs sm:text-sm text-[#2f4f30] leading-snug">Start a fresh plan, wake up early</span>
+            </div>
+            <div class="flex items-start gap-2 bg-[#fbf2f0] border border-[#ebd0ca] rounded-lg px-3 py-2">
+              <span class="shrink-0 px-1.5 h-5 rounded bg-[#8c2d19] text-white text-[11px] flex items-center justify-center font-bold mt-0.5 tracking-wide">Avoid</span>
+              <span id="res-ji" class="text-xs sm:text-sm text-[#6e2a1c] leading-snug">Second-guessing, overthinking</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Share & action buttons -->
+        <div class="mt-5 space-y-2.5">
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="copyFortuneText()" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl border border-[#b88b4a] bg-[#fcf8ef] text-[#5c4033] text-sm font-medium hover:bg-[#f5ebd8] active:scale-95 transition">
+              <svg class="w-4 h-4 text-[#8c2d19]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              <span>Copy Lot</span>
+            </button>
+            <button onclick="savePosterImage()" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl border border-[#b88b4a] bg-[#fcf8ef] text-[#5c4033] text-sm font-medium hover:bg-[#f5ebd8] active:scale-95 transition">
+              <svg class="w-4 h-4 text-[#8c2d19]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              <span>Save Poster Image</span>
+            </button>
+          </div>
+          <button onclick="resetToDraw()" class="btn-cinnabar w-full py-3 rounded-xl text-sm sm:text-base font-bold tracking-[0.14em]">
+            Draw Another Lot
+          </button>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Footer colophon -->
+    <footer class="text-center mt-5 text-xs text-[#8a7262] tracking-wide">
+      Pavilion of Auspicious Lots · May every wish bloom and every path open wide
+    </footer>
+  </main>
+
+  <!-- Toast notification -->
+  <div id="toast" class="toast-box fixed bottom-8 left-1/2 -translate-x-1/2 bg-[#33241c]/95 text-[#fcf8ef] px-5 py-2.5 rounded-full text-sm tracking-wide shadow-lg pointer-events-none opacity-0 translate-y-3 z-50 whitespace-nowrap">
+    Notification
+  </div>
+
+  <!-- Hidden Canvas for rendering the vertical fortune poster -->
+  <canvas id="poster-canvas" width="750" height="1180" class="hidden"></canvas>
+
+  <script>
+    // =========================================================================
+    // 1. 100% Auspicious Lot Library (24 lots total, 8 per category)
+    // =========================================================================
+    const CATEGORY_META = {
+      guanyin: { name: "Guanyin Lots", sub: "General Luck" },
+      yuelao:  { name: "Matchmaker Lots", sub: "Love & Bonds" },
+      zhuge:   { name: "Zhuge Oracle", sub: "Career & Wealth" }
+    };
+
+    const LOTS_DATA = {
+      guanyin: [
+        {
+          title: "Lot I · Purple Dawn Rising",
+          level: "Supreme Blessing",
+          poem: "“When heaven and earth open for a worthy bond, every auspicious hour brings the whole world into bloom.”",
+          desc: "Your energy is bright right now, and things that once felt stuck are ready to clear. Move forward boldly on what matters most to you.",
+          yi: "Start a fresh plan, wake up early",
+          ji: "Second-guessing, overthinking"
+        },
+        {
+          title: "Lot VI · Clouds Parting to Sun",
+          level: "Supreme Blessing",
+          poem: "“A light boat glides past ten thousand peaks; ahead, flowers open in fresh, vibrant grace.”",
+          desc: "Past fatigue and quiet hurdles are fading behind you. Good news is on its way, so travel light and step into what comes next.",
+          yi: "Tidy your space, take an outdoor walk",
+          ji: "Dwelling on the past"
+        },
+        {
+          title: "Lot VIII · Blossoms Upon Brocade",
+          level: "Great Fortune",
+          poem: "“Riding before the spring breeze, swift and free, one joyful tidings after another enters your dream.”",
+          desc: "Good fortune arrives in pairs—expect unexpected pleasant surprises or double happiness in the days ahead.",
+          yi: "Share good news, treat yourself",
+          ji: "Hiding your light"
+        },
+        {
+          title: "Lot XVI · Guided by a Benefactor",
+          level: "Auspicious",
+          poem: "“Where mountains and rivers seem to block the way, a thoughtful guide appears to point out the path.”",
+          desc: "When you weigh an important choice, talk things through with trusted friends, mentors, or family—support is close at hand.",
+          yi: "Ask for advice, join a gathering",
+          ji: "Carrying everything alone"
+        },
+        {
+          title: "Lot XXVIII · Willows & Bright Blossoms",
+          level: "Supreme Blessing",
+          poem: "“Do not fret if morning mist lingers low; a gentle breeze sweeps the horizon clear.”",
+          desc: "A recent shift is actually opening a better door. Looking at the situation from a fresh angle reveals an easy shortcut.",
+          yi: "Try a new route, put on music",
+          ji: "Fixating on small snags"
+        },
+        {
+          title: "Lot XXXVI · Wishes Answered",
+          level: "Great Fortune",
+          poem: "“A sincere wish meets heaven’s answer; all that your heart holds turns into warm spring wind.”",
+          desc: "The quiet hope you have been nurturing has strong momentum behind it. Keep a calm heart and let it unfold naturally.",
+          yi: "Write down your wish, stay present",
+          ji: "Rushing the process"
+        },
+        {
+          title: "Lot LII · Peace Through Every Season",
+          level: "Auspicious",
+          poem: "“Bamboo sends word of peace and a warm home; a single cup of clear tea outweighs a thousand gold.”",
+          desc: "Steady peace is a rich blessing in itself. Your mind and body are settling into a calm rhythm—take gentle care of yourself and loved ones.",
+          yi: "Eat a warm meal, sleep early",
+          ji: "Late nights and burnout"
+        },
+        {
+          title: "Lot LXXXVIII · Returning With a Full Harvest",
+          level: "Supreme Blessing",
+          poem: "“Plant one seed in the spring; gather ten thousand grains when autumn comes.”",
+          desc: "The quiet effort you put in earlier was not wasted. Tangible rewards and well-earned recognition are coming into view.",
+          yi: "Review your wins, own your progress",
+          ji: "Undervaluing your work"
+        }
+      ],
+      yuelao: [
+        {
+          title: "Lot I · Destined Red Thread",
+          level: "Supreme Blessing",
+          poem: "“A single silken thread links kindred spirits across a thousand miles; why let worry linger in your heart?”",
+          desc: "A genuine connection is drawing closer. You do not need to force or perform—being true to yourself is already magnetic.",
+          yi: "Dress up a little, wear a warm smile",
+          ji: "Self-doubt"
+        },
+        {
+          title: "Lot VII · Meeting Halfway",
+          level: "Supreme Blessing",
+          poem: "“Even without twin wings, two hearts understand each other at a single unspoken touch.”",
+          desc: "Someone you quietly care about may be paying closer attention than you think. Taking half a step forward can spark a sweet surprise.",
+          yi: "Send the message, speak sincerely",
+          ji: "Mixed signals or pride"
+        },
+        {
+          title: "Lot IX · Peach Blossoms in Bloom",
+          level: "Great Fortune",
+          poem: "“Ten leagues of spring breeze warm the peach blossoms; around the corner you meet someone meant to be.”",
+          desc: "Your warmth and charm stand out right now. Social outings and friendly circles are lively with fresh, uplifting energy.",
+          yi: "Accept invitations, meet new people",
+          ji: "Staying shut indoors all week"
+        },
+        {
+          title: "Lot XIV · Ice Melts Into Spring",
+          level: "Auspicious",
+          poem: "“Thawing ice turns into clear spring water; warm laughter rekindles affection once again.”",
+          desc: "If there has been distance or a small misunderstanding with someone special, now is a gentle time to reconnect and warm things up.",
+          yi: "Offer an olive branch, talk openly",
+          ji: "Rehashing old grievances"
+        },
+        {
+          title: "Lot XIX · Stars in Every Glance",
+          level: "Supreme Blessing",
+          poem: "“Watching dawn clouds and evening skies, walking or resting, the heart turns toward the one it loves.”",
+          desc: "Affection runs sweet and bright. Couples enjoy deeper harmony, while singles may cross paths with someone genuinely attentive.",
+          yi: "Plan a small treat, give a compliment",
+          ji: "Being distant or distracted"
+        },
+        {
+          title: "Lot XXV · Lute & Zither in Harmony",
+          level: "Great Fortune",
+          poem: "“May you find a heart that truly knows yours, walking side by side until white hair comes.”",
+          desc: "This is a steady, nourishing bond slip. Shared values and mutual care make for lasting warmth and quiet trust.",
+          yi: "Cook together, plan a getaway",
+          ji: "Inventing worries out of thin air"
+        },
+        {
+          title: "Lot XXXIII · Joyful Kindred Spirits",
+          level: "Auspicious",
+          poem: "“Laugh lightly at life’s playful turns; a true confidant is found where spirits match.”",
+          desc: "Ease and humor bring people closer now. Warmth grows naturally through everyday jokes, shared moments, and simple company.",
+          yi: "Share a funny moment",
+          ji: "Being overly tense or guarded"
+        },
+        {
+          title: "Lot XCIX · Enduring as Moonlight",
+          level: "Supreme Blessing",
+          poem: "“When true affection is meant to last, morning and evening shine together like the bright moon.”",
+          desc: "Steady, everyday devotion shines brightest here. Cherish sincere care shown to you—your bond runs deeper than it seems.",
+          yi: "Say thank you, capture the moment",
+          ji: "Taking kindness for granted"
+        }
+      ],
+      zhuge: [
+        {
+          title: "Lot I · Full Sails With a Fair Wind",
+          level: "Great Fortune",
+          poem: "“Setting out on a thousand-mile journey, full sails catch a smooth, favorable wind.”",
+          desc: "Your direction is sound and resistance is low. It is a great window to launch a project, team up, or make a clear decision.",
+          yi: "Make the call, take immediate action",
+          ji: "Procrastinating on the sidelines"
+        },
+        {
+          title: "Lot VI · Prosperity From All Quarters",
+          level: "Supreme Blessing",
+          poem: "“Morning sun rises in the east and fortune gathers in the west; joy from eight directions enters your arms.”",
+          desc: "Steady income looks solid with room for pleasant upside. A great stretch for negotiating, pitching, or growing a side venture.",
+          yi: "Know your worth, organize finances",
+          ji: "Impulse spending"
+        },
+        {
+          title: "Lot VIII · Rising on the Wind",
+          level: "Supreme Blessing",
+          poem: "“One day the great roc catches the wind and soars ninety thousand leagues into the sky.”",
+          desc: "Key people are ready to notice what you can do. When a moment to step up arrives, do not hold back your talent.",
+          yi: "Share your progress, showcase your work",
+          ji: "Excessive modesty"
+        },
+        {
+          title: "Lot XII · Poised for Victory",
+          level: "Auspicious",
+          poem: "“Calm strategy within the tent decides outcomes a thousand miles away.”",
+          desc: "Whether facing an exam, interview, or pitch, you are better prepared than you feel. Stay steady and trust your rhythm.",
+          yi: "Make a clear checklist, pace yourself",
+          ji: "Pre-game nerves"
+        },
+        {
+          title: "Lot XVIII · Sparks of Inspiration",
+          level: "Great Fortune",
+          poem: "“A thousand sails pass through a sharp mind; each stroke of the brush blooms across the hall.”",
+          desc: "Fresh ideas and clear thinking flow easily right now—ideal for creative work, writing, planning, or solving tricky puzzles.",
+          yi: "Jot down ideas right away",
+          ji: "Letting small distractions scatter focus"
+        },
+        {
+          title: "Lot XXVI · Climbing Higher Step by Step",
+          level: "Supreme Blessing",
+          poem: "“Climb one story higher still, and wide, sunlit views open before you.”",
+          desc: "Your career or studies are trending upward. Good odds for advancement, strong opportunities, or a welcome milestone.",
+          yi: "Aim a notch higher",
+          ji: "Settling too soon"
+        },
+        {
+          title: "Lot XXXVIII · Turning Twists Into Smooth Roads",
+          level: "Auspicious",
+          poem: "“What looks like winding rapids at first turns into level ground by the journey’s end.”",
+          desc: "Even if a last-minute twist pops up at work or school, you can smooth it out cleanly—and even turn it to your advantage.",
+          yi: "Stay calm, adapt with ease",
+          ji: "Panicking over small hiccups"
+        },
+        {
+          title: "Lot LXVI · Taking First Place With Grace",
+          level: "Supreme Blessing",
+          poem: "“In the spring breeze you claim top honors, and your name rings out across the land.”",
+          desc: "Preparation and timing align in your favor. Stay locked in on your main goal and step into the spotlight with confidence.",
+          yi: "Give it your best, finish strong",
+          ji: "Dividing your attention"
+        }
+      ]
+    };
+
+    // =========================================================================
+    // 2. Application State & Interactions
+    // =========================================================================
+    let currentCategory = "guanyin";
+    let currentLot = null;
+    let isDrawing = false;
+    let toastTimer = null;
+
+    // Switch lot category
+    function selectCategory(cat) {
+      if (isDrawing) return;
+      currentCategory = cat;
+
+      document.querySelectorAll(".tab-btn").forEach(btn => btn.classList.remove("active"));
+      document.getElementById(`tab-${cat}`).classList.add("active");
+
+      resetToDraw();
+    }
+
+    // Trigger cylinder shake, slip emergence, and result reveal
+    function startDraw() {
+      if (isDrawing) return;
+      isDrawing = true;
+
+      const drawBtn = document.getElementById("draw-btn");
+      const cylinder = document.getElementById("cylinder-wrapper");
+      const luckyStick = document.getElementById("lucky-stick");
+      const statusHint = document.getElementById("status-hint");
+
+      drawBtn.disabled = true;
+      drawBtn.textContent = "Shaking Cylinder...";
+      statusHint.textContent = "Gentle shakes gather your blessing...";
+
+      // 1. Shake cylinder
+      cylinder.classList.add("shaking");
+
+      // 2. Stop shaking and let lucky slip rise
+      setTimeout(() => {
+        cylinder.classList.remove("shaking");
+        luckyStick.classList.add("stick-flying");
+        statusHint.textContent = "Auspicious slip chosen—unfolding your reading...";
+      }, 1100);
+
+      // 3. Reveal lot card
+      setTimeout(() => {
+        pickAndRenderLot();
+        luckyStick.classList.remove("stick-flying");
+        drawBtn.disabled = false;
+        drawBtn.textContent = "Draw a Blessing Lot";
+        statusHint.textContent = "Hold your intention in mind, then tap below to shake the cylinder";
+        isDrawing = false;
+      }, 1700);
+    }
+
+    // Pick a random auspicious lot (avoiding immediate repeat when possible)
+    function pickAndRenderLot() {
+      const list = LOTS_DATA[currentCategory];
+      let nextLot = list[Math.floor(Math.random() * list.length)];
+      if (currentLot && list.length > 1 && nextLot.title === currentLot.title) {
+        const idx = list.indexOf(nextLot);
+        nextLot = list[(idx + 1) % list.length];
+      }
+      currentLot = nextLot;
+
+      document.getElementById("res-category").textContent = `${CATEGORY_META[currentCategory].name} · ${CATEGORY_META[currentCategory].sub}`;
+      document.getElementById("res-title").textContent = currentLot.title;
+      document.getElementById("res-level").textContent = currentLot.level;
+      document.getElementById("res-poem").textContent = currentLot.poem;
+      document.getElementById("res-desc").textContent = currentLot.desc;
+      document.getElementById("res-yi").textContent = currentLot.yi;
+      document.getElementById("res-ji").textContent = currentLot.ji;
+
+      document.getElementById("draw-stage").classList.add("hidden");
+      const resultStage = document.getElementById("result-stage");
+      const resultCard = document.getElementById("result-card");
+      resultStage.classList.remove("hidden");
+      resultCard.classList.remove("card-unfold");
+      void resultCard.offsetWidth;
+      resultCard.classList.add("card-unfold");
+    }
+
+    // Return to cylinder view
+    function resetToDraw() {
+      document.getElementById("result-stage").classList.add("hidden");
+      document.getElementById("draw-stage").classList.remove("hidden");
+    }
+
+    // Display toast notification
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.remove("opacity-0", "translate-y-3");
+      toast.classList.add("opacity-100", "translate-y-0");
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove("opacity-100", "translate-y-0");
+        toast.classList.add("opacity-0", "translate-y-3");
+      }, 2200);
+    }
+
+    // =========================================================================
+    // 3. One-Click Copy Lot Text
+    // =========================================================================
+    function copyFortuneText() {
+      if (!currentLot) return;
+      const catName = CATEGORY_META[currentCategory].name;
+      const text = [
+        `[Pavilion of Auspicious Lots · ${catName}]`,
+        `${currentLot.title} (${currentLot.level})`,
+        `Verse: ${currentLot.poem}`,
+        `Reading: ${currentLot.desc}`,
+        `Do: ${currentLot.yi} | Avoid: ${currentLot.ji}`,
+        `— Wishing you bright fortune and smooth sailing!`
+      ].join("\n");
+
+      try {
+        const textarea = document.createElement("textarea");
+        textarea.value = text;
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand("copy");
+        document.body.removeChild(textarea);
+        showToast("Copied your blessing lot—ready to share!");
+      } catch (err) {
+        showToast("Could not copy automatically; please copy manually.");
+      }
+    }
+
+    // =========================================================================
+    // 4. Render Vertical Poster Image on Canvas and Download
+    // =========================================================================
+    function savePosterImage() {
+      if (!currentLot) return;
+      try {
+        const canvas = document.getElementById("poster-canvas");
+        const ctx = canvas.getContext("2d");
+        const W = canvas.width;
+        const H = canvas.height;
+
+        // 1. Rice-paper gradient background
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+        bgGrad.addColorStop(0, "#faf4e8");
+        bgGrad.addColorStop(0.5, "#f5ecdc");
+        bgGrad.addColorStop(1, "#ede0c8");
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        // 2. Double gold border
+        ctx.strokeStyle = "#b88b4a";
+        ctx.lineWidth = 4;
+        ctx.strokeRect(36, 36, W - 72, H - 72);
+
+        ctx.strokeStyle = "rgba(184, 139, 74, 0.45)";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(50, 50, W - 100, H - 100);
+
+        // Four corner scroll ornaments
+        drawPosterCorner(ctx, 50, 50, 1, 1);
+        drawPosterCorner(ctx, W - 50, 50, -1, 1);
+        drawPosterCorner(ctx, 50, H - 50, 1, -1);
+        drawPosterCorner(ctx, W - 50, H - 50, -1, -1);
+
+        // 3. Header title
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#b88b4a";
+        ctx.font = '20px "Songti SC", "STSong", Georgia, serif';
+        ctx.fillText("✦  SINCERE HEART · PEACE & GRACE  ✦", W / 2, 122);
+
+        ctx.fillStyle = "#8c2d19";
+        ctx.font = 'bold 46px "Songti SC", "STSong", Georgia, serif';
+        ctx.fillText("Pavilion of Auspicious Lots", W / 2, 192);
+
+        const catLabel = `${CATEGORY_META[currentCategory].name} · ${CATEGORY_META[currentCategory].sub}`;
+        ctx.fillStyle = "#6e594d";
+        ctx.font = '25px "Songti SC", "STSong", Georgia, serif';
+        ctx.fillText(catLabel, W / 2, 246);
+
+        // Divider line
+        ctx.beginPath();
+        ctx.setLineDash([8, 6]);
+        ctx.strokeStyle = "#d4b483";
+        ctx.lineWidth = 2;
+        ctx.moveTo(90, 285);
+        ctx.lineTo(W - 90, 285);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // 4. Lot title & vermilion seal
+        ctx.fillStyle = "#33241c";
+        ctx.font = 'bold 34px "Songti SC", "STSong", Georgia, serif';
+        ctx.fillText(currentLot.title, W / 2, 354);
+
+        const sealW = 240;
+        const sealH = 50;
+        const sealX = (W - sealW) / 2;
+        const sealY = 384;
+        ctx.save();
+        ctx.translate(W / 2, sealY + sealH / 2);
+        ctx.rotate(-0.03);
+        ctx.fillStyle = "rgba(140, 45, 25, 0.08)";
+        ctx.strokeStyle = "#8c2d19";
+        ctx.lineWidth = 3;
+        roundRect(ctx, -sealW / 2, -sealH / 2, sealW, sealH, 10, true, true);
+        ctx.fillStyle = "#8c2d19";
+        ctx.font = 'bold 24px "Songti SC", "STSong", Georgia, serif';
+        ctx.fillText(currentLot.level.toUpperCase(), 0, 8);
+        ctx.restore();
+
+        // 5. Poetic verse box
+        ctx.fillStyle = "rgba(255, 253, 248, 0.88)";
+        ctx.strokeStyle = "#dec59b";
+        ctx.lineWidth = 2;
+        roundRect(ctx, 84, 472, W - 168, 178, 16, true, true);
+
+        ctx.fillStyle = "#8c2d19";
+        ctx.font = 'italic bold 28px "Songti SC", "STSong", Georgia, serif';
+        drawWrappedText(ctx, currentLot.poem, W / 2, 526, W - 224, 42, "center");
+
+        // 6. Plain-English reading
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#b88b4a";
+        ctx.font = 'bold 22px "Songti SC", "STSong", Georgia, serif';
+        ctx.fillText("◆ READING & MEANING", 90, 704);
+
+        ctx.fillStyle = "#4a372d";
+        ctx.font = '27px "Songti SC", "STSong", Georgia, serif';
+        drawWrappedText(ctx, currentLot.desc, 90, 752, W - 180, 42, "left");
+
+        // 7. Do & Avoid cards
+        const boxY = 918;
+        // Do card
+        ctx.fillStyle = "#f2f7ef";
+        ctx.strokeStyle = "#c8dcc0";
+        ctx.lineWidth = 2;
+        roundRect(ctx, 90, boxY, 275, 104, 12, true, true);
+        ctx.fillStyle = "#3b6e3c";
+        ctx.font = 'bold 22px "Songti SC", "STSong", Georgia, serif';
+        ctx.fillText("DO", 110, boxY + 34);
+        ctx.fillStyle = "#2f4f30";
+        ctx.font = '21px "Songti SC", "STSong", Georgia, serif';
+        drawWrappedText(ctx, currentLot.yi, 110, boxY + 64, 235, 28, "left");
+
+        // Avoid card
+        ctx.fillStyle = "#fbf0ee";
+        ctx.strokeStyle = "#e8c8c1";
+        roundRect(ctx, 385, boxY, 275, 104, 12, true, true);
+        ctx.fillStyle = "#8c2d19";
+        ctx.font = 'bold 22px "Songti SC", "STSong", Georgia, serif';
+        ctx.fillText("AVOID", 405, boxY + 34);
+        ctx.fillStyle = "#6e2a1c";
+        ctx.font = '21px "Songti SC", "STSong", Georgia, serif';
+        drawWrappedText(ctx, currentLot.ji, 405, boxY + 64, 235, 28, "left");
+
+        // 8. Footer colophon
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#9c826e";
+        ctx.font = '20px "Songti SC", "STSong", Georgia, serif';
+        ctx.fillText("Pavilion of Auspicious Lots · All-Blessing Fortune Slips", W / 2, H - 84);
+
+        // Trigger download
+        const dataUrl = canvas.toDataURL("image/png");
+        const safeTitle = currentLot.title.replace(/[\\/:*?"<>|]/g, "-");
+        const link = document.createElement("a");
+        link.download = `Pavilion-of-Auspicious-Lots-${safeTitle}.png`;
+        link.href = dataUrl;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        showToast("Poster image saved to your downloads!");
+      } catch (err) {
+        showToast("Could not export image; try taking a screenshot instead.");
+      }
+    }
+
+    // Draw corner scroll ornament on Canvas
+    function drawPosterCorner(ctx, x, y, sx, sy) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(sx, sy);
+      ctx.strokeStyle = "#b88b4a";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(0, 34);
+      ctx.lineTo(0, 0);
+      ctx.lineTo(34, 0);
+      ctx.moveTo(10, 24);
+      ctx.lineTo(10, 10);
+      ctx.lineTo(24, 10);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Draw rounded rectangle on Canvas
+    function roundRect(ctx, x, y, w, h, r, fill, stroke) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+      if (fill) ctx.fill();
+      if (stroke) ctx.stroke();
+    }
+
+    // Word-aware wrapped text helper for English and mixed text on Canvas
+    function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight, align) {
+      ctx.textAlign = align;
+      const words = text.split(" ");
+      let line = "";
+      let currY = y;
+
+      for (let i = 0; i < words.length; i++) {
+        const testLine = line ? `${line} ${words[i]}` : words[i];
+        if (ctx.measureText(testLine).width > maxWidth && line) {
+          ctx.fillText(line, x, currY);
+          line = words[i];
+          currY += lineHeight;
+        } else {
+          line = testLine;
+        }
+      }
+      if (line) {
+        ctx.fillText(line, x, currY);
+      }
+    }
+  </script>
+</body>
+</html>
